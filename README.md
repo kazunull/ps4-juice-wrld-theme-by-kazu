@@ -2,7 +2,20 @@
 
 Animated PS4 theme with a Juice WRLD / space look. Tested on firmware 14.02 with GoldHEN.
 
+![Preview](docs/preview.gif)
+
 **[Deutsch](#deutsch) | [English](#english)**
+
+<details>
+<summary>Standbild / Still image</summary>
+
+![Still](docs/preview.png)
+</details>
+
+**Icons**
+
+![Content icons](docs/icons_content.png)
+![Function icons](docs/icons_function.png)
 
 ---
 
