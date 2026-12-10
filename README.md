@@ -49,7 +49,7 @@ Die Skripte in `tools/` erzeugen alles aus `src/input.jpg`. Nicht im Repo enthal
 - Real-ESRGAN ncnn-vulkan → `tools/realesrgan/`
 - PS4 Fake PKG Tools 3.87 → `tools/PS4-Fake-PKG-Tools-3.87/`
 - PS4DynamicThemeSample (für `BG.mdx`) → `tools/PS4DynamicThemeSample/`
-- eigene Musik als `src/bgm_home.at9` (48 kHz; Datei nicht größer als ca. 3,6 MB, sonst spielt die PS4 sie nicht ab)
+- eigene Musik als `src/bgm_home.at9` (48 kHz, höchstens ca. 2,5 MB, also etwa 2:20 bei 144 kbit/s; größere Dateien werden auf manchen Konsolen nicht abgespielt)
 
 ```
 python tools/upscale_source.py
@@ -57,7 +57,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME07 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME08 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
 ```
 
 Wichtig:
@@ -100,7 +100,7 @@ The scripts in `tools/` build everything from `src/input.jpg`. Not included in t
 - Real-ESRGAN ncnn-vulkan → `tools/realesrgan/`
 - PS4 Fake PKG Tools 3.87 → `tools/PS4-Fake-PKG-Tools-3.87/`
 - PS4DynamicThemeSample (for `BG.mdx`) → `tools/PS4DynamicThemeSample/`
-- your own music as `src/bgm_home.at9` (48 kHz; keep the file below about 3.6 MB, larger files did not play)
+- your own music as `src/bgm_home.at9` (48 kHz, max. about 2.5 MB, roughly 2:20 at 144 kbps; bigger files don't play on some consoles)
 
 ```
 python tools/upscale_source.py
@@ -108,7 +108,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME07 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME08 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
 ```
 
 Notes:
