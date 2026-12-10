@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<theme>
+    <format-version>4.0</format-version>
+    <themecolor>7</themecolor>
+    <label>JUICEWRLD-HOURGLASS</label>
+    <fontcolor>#FFFFFFFF</fontcolor>
+    <fontshadowcolor>#E01A0633</fontshadowcolor>
+    <focuscolor>#FFB44BFF</focuscolor>
+    <homescreen-dimmer>#00000000</homescreen-dimmer>
+    <functionscreen-dimmer>#661A0633</functionscreen-dimmer>
+    <titlename-dimmer>#00000000</titlename-dimmer>
+    <homebgm-enable>True</homebgm-enable>
+
+</theme>
