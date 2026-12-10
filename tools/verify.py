@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
 """
-Sanity checks for the rendered loop.
+Checks for the rendered loop: frame count/size, locked pixels, loop seam, DDS sizes.
 
-    python3 tools/verify.py [--out out]
-
-Checks
-  * exactly 34 frames, named 00..33, all 1280x720
-  * locked face/girl pixels: max difference vs frame 00 (PNG masters -> must be 0)
-  * loop seam: |33 -> 00| difference compared to the average step between frames
-  * DDS sizes (if out/dds exists): every file 460,928 bytes, total < 16 MB
-  * writes out/debug/motion_heatmap.png (where anything moves over the loop)
+    python tools/verify.py [--out out]
 """
 import argparse
 import sys
@@ -19,10 +12,10 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import config as C  # noqa: E402
+import config as C
 
 LIMIT_BYTES = 16 * 1024 * 1024
-DXT1_EXPECTED = 128 + (C.WIDTH * C.HEIGHT) // 2   # header + BC1 blocks, no mipmaps
+DXT1_EXPECTED = 128 + (C.WIDTH * C.HEIGHT) // 2
 
 
 def main(out):
@@ -65,7 +58,6 @@ def main(out):
           f"vs normal steps avg {avg:.3f} / max {max(steps[:-1]):.3f}")
     ok &= seam_ok
 
-    # where does motion happen?
     stack = np.stack(frames).astype(np.float32)
     rng = (stack.max(0) - stack.min(0)).max(-1)
     heat = cv2.applyColorMap(np.clip(rng * 3, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO)

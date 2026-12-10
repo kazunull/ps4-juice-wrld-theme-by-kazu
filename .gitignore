@@ -1,0 +1,12 @@
+out/
+Image0/
+__pycache__/
+*.pyc
+src/input_x4*.png
+src/music/
+src/bgm_home.at9
+tools/realesrgan/
+tools/at9tool/
+tools/OrbisPkgTool*
+tools/PS4-Fake-PKG-Tools-3.87*
+tools/PS4DynamicThemeSample*

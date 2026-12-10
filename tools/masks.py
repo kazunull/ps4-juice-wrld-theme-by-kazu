@@ -1,4 +1,6 @@
-"""Mask construction: lock (face/girl), hair, galaxy, sprites, stars."""
+"""
+Masks for the locked face/girl, hair, galaxy, sprites and stars.
+"""
 import cv2
 import numpy as np
 
@@ -12,7 +14,6 @@ def _poly_mask(shape, pts):
 
 
 def _flood_component(binary, seeds):
-    """Union of connected components of `binary` that contain any seed."""
     n, lab = cv2.connectedComponents(binary.astype(np.uint8), connectivity=8)
     out = np.zeros_like(binary, np.uint8)
     for x, y in seeds:
@@ -37,7 +38,6 @@ def hsv_of(img):
 
 
 def lock_mask(img):
-    """Pixels that must be identical in every frame (boy's face/head/neck/shirt + girl)."""
     hsv = hsv_of(img)
     h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
 
@@ -46,7 +46,7 @@ def lock_mask(img):
     skin[:, :520] = False
     skin[:, 800:] = False
     face = _flood_component(skin, C.FACE_SKIN_SEEDS)
-    face = _fill_holes(face)  # swallows mouth/ear/nose lines inside the face
+    face = _fill_holes(face)
 
     white = (v > 200) & (s < 40)
     eye = _flood_component(white, C.EYE_SEEDS)
@@ -56,7 +56,6 @@ def lock_mask(img):
     lock = face | eye | shirt | _poly_mask(img.shape, C.FACE_CORE_POLY)
     k = 2 * C.LOCK_DILATE_PX + 1
     lock = cv2.dilate(lock, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
-    # everything below the hairline of the boy (neck/shirt/outline to frame bottom)
     lower = np.zeros_like(lock)
     lower[655:, 540:700] = 1
     lock |= lower & cv2.dilate(face | shirt, np.ones((25, 25), np.uint8))
@@ -65,7 +64,6 @@ def lock_mask(img):
 
 
 def hair_weight(img, lock, girl):
-    """Smooth 0..1 sway weight for the dreadlocks."""
     hsv = hsv_of(img)
     h, s, v = hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
     hair = ((h >= 9) & (h <= 24) & (s > 70) & (v > 35)) | ((h >= 9) & (h <= 20) & (v > 160) & (s > 60))
@@ -74,7 +72,6 @@ def hair_weight(img, lock, girl):
     box[y0:y1, x0:x1] = 1
     hair = hair.astype(np.uint8) & box
     hair = cv2.morphologyEx(hair, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
-    # include the black outlines around strands
     hair = cv2.dilate(hair, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) & box
     w = hair.astype(np.float32)
 
@@ -83,7 +80,6 @@ def hair_weight(img, lock, girl):
     t = np.clip((ys - a) / (b - a), 0, 1)
     w *= (t * t * (3 - 2 * t))
 
-    # fade out near anything locked -> face/girl boundaries never get pulled
     protect = (lock | girl).astype(np.uint8)
     dist = cv2.distanceTransform(1 - protect, cv2.DIST_L2, 5)
     d0, d1 = C.HAIR_LOCK_FALLOFF
@@ -95,7 +91,6 @@ def hair_weight(img, lock, girl):
 
 
 def galaxy_coords(shape):
-    """Normalised elliptical coordinates (u, v, r) around the galaxy centre."""
     H, W = shape[:2]
     cx, cy = C.GALAXY_CENTER
     a, b = C.GALAXY_AXES
@@ -115,7 +110,6 @@ def galaxy_alpha(shape):
 
 
 def sprite_masks(img):
-    """Return {name: (alpha float32 full-frame, hard uint8 full-frame)}."""
     hsv = hsv_of(img)
     out = {}
     for name, sp in C.SPRITES.items():
@@ -124,7 +118,7 @@ def sprite_masks(img):
         m = ((sub[..., 2] > sp["thr"]) | (sub[..., 1] > 120) & (sub[..., 2] > 25)).astype(np.uint8)
         m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
         n, lab, st, _ = cv2.connectedComponentsWithStats(m)
-        if n > 1:  # keep the main body only (stray stars stay in the background)
+        if n > 1:
             keep = 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])
             m = (lab == keep).astype(np.uint8)
         m = _fill_holes(m)
@@ -132,13 +126,12 @@ def sprite_masks(img):
         full = np.zeros(img.shape[:2], np.uint8)
         full[y0:y1, x0:x1] = m
         alpha = cv2.GaussianBlur(full.astype(np.float32), (0, 0), C.SPRITE_FEATHER_PX)
-        alpha = np.maximum(alpha, full * 0.0)  # keep float
+        alpha = np.maximum(alpha, full * 0.0)
         out[name] = (alpha, full)
     return out
 
 
 def star_layer(img, exclude):
-    """Positive top-hat 'star' layer + per-pixel twinkle phase/frequency maps."""
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (C.STAR_TOPHAT_K, C.STAR_TOPHAT_K))
     f = img.astype(np.float32)
     tophat = np.clip(f - cv2.morphologyEx(f, cv2.MORPH_OPEN, k), 0, None)

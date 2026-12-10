@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
 """
-Erzeugt eigene PS4-Theme-Icons im Juice-WRLD-Look (lila Galaxie, Neon-Glow, "999").
+Generate the content and function bar icons.
 
     python tools/make_icons.py [--out Image0/texture]
-
-content_icon/*.png   512x512, deckend   (Kacheln im Inhaltsbereich)
-function_icon/*.png  128x128, transparent (Funktionsleiste oben)
-function_icon/*_glow.png 152x152, transparent (Hervorhebung bei Fokus)
-
-Benötigt ImageMagick 7 (magick) mit RSVG.
 """
 import argparse
 import math
@@ -20,11 +14,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Farben aus dem Hintergrundbild
 SPACE_0, SPACE_1, SPACE_2 = "#05010d", "#1a0633", "#3d0f6b"
 PURPLE, PINK, CYAN = "#b44bff", "#ff4fd8", "#4fe3ff"
 
-# Glyphen im 100x100-Raster, weiße Linien (stroke) bzw. Flächen (class="f")
 G = {
     "browser": """<circle cx="50" cy="50" r="32"/><ellipse cx="50" cy="50" rx="14" ry="32"/>
         <path d="M18 50H82M23 34H77M23 66H77"/>""",
@@ -38,7 +30,7 @@ G = {
         <path d="M18 70L38 48L52 62L62 52L82 72"/><circle cx="66" cy="36" r="6"/>""",
     "library": """<rect x="18" y="18" width="27" height="27" rx="5"/><rect x="55" y="18" width="27" height="27" rx="5"/>
         <rect x="18" y="55" width="27" height="27" rx="5"/>
-        <path d="M58 56H80L69 69L80 82H58L69 69Z"/>""",  # unten rechts: Sanduhr
+        <path d="M58 56H80L69 69L80 82H58L69 69Z"/>""",
     "livefromps": """<circle class="f" cx="50" cy="50" r="7"/>
         <path d="M34 34A22 22 0 0 0 34 66M66 34A22 22 0 0 1 66 66M22 22A39 39 0 0 0 22 78M78 22A39 39 0 0 1 78 78"/>""",
     "shareplay": """<path d="M20 42Q20 32 30 32H70Q80 32 80 42L84 64Q86 76 74 74L64 62H36L26 74Q14 76 16 64Z"/>
@@ -47,7 +39,6 @@ G = {
         <path class="f" d="M43 35L43 57L62 46Z"/>""",
     "usbmusic": """<path d="M40 70V26L74 18V62"/><ellipse cx="31" cy="70" rx="10" ry="8"/>
         <ellipse cx="65" cy="62" rx="10" ry="8"/><path d="M40 36L74 28"/>""",
-    # Funktionsleiste
     "community": """<circle cx="50" cy="34" r="10"/><path d="M32 72Q32 52 50 52Q68 52 68 72"/>
         <circle cx="24" cy="42" r="7"/><path d="M10 72Q10 58 24 58"/><circle cx="76" cy="42" r="7"/><path d="M90 72Q90 58 76 58"/>""",
     "event": """<rect x="18" y="24" width="64" height="58" rx="6"/><path d="M18 40H82M34 16V30M66 16V30"/>
@@ -60,7 +51,7 @@ G = {
     "party": """<path d="M22 62V50Q22 22 50 22Q78 22 78 50V62"/><rect x="16" y="56" width="14" height="24" rx="5"/>
         <rect x="70" y="56" width="14" height="24" rx="5"/><path d="M77 80Q77 88 60 88"/>""",
     "power": """<path d="M50 16V48"/><path d="M33 28A28 28 0 1 0 67 28"/>""",
-    "setting": None,  # wird unten generiert (Zahnrad)
+    "setting": None,
     "trophy": """<path d="M32 20H68V40Q68 60 50 60Q32 60 32 40Z"/><path d="M32 28H20Q20 46 34 48M68 28H80Q80 46 66 48"/>
         <path d="M50 60V72M36 82H64L60 72H40Z"/>""",
 }
@@ -96,7 +87,6 @@ def stars(rng, n, w, h):
         r = rng.choice([0.8, 1, 1.2, 1.6, 2.2])
         c = rng.choice(["#ffffff", "#e8d8ff", "#cfe9ff", "#ffd6f5"])
         out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{c}" opacity="{rng.uniform(.35, 1):.2f}"/>')
-    # ein paar Vierstrahl-Funkeln
     for _ in range(4):
         x, y, s = rng.uniform(40, w - 40), rng.uniform(40, h - 40), rng.uniform(7, 13)
         out.append(f'<path d="M{x} {y - s}L{x + s / 5} {y - s / 5}L{x + s} {y}L{x + s / 5} {y + s / 5}L{x} {y + s}'

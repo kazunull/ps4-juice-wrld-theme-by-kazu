@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
 """
-Hochskalierung des Ausgangsbilds (Real-ESRGAN, 4x) als Hybrid:
-
-* Figur (Junge + Haare + Mädchen): Modell realesrgan-x4plus-anime -> saubere Comic-Konturen
-* Weltraum (Sterne, Nebel, Galaxie, Planeten): Modell realesrgan-x4plus -> behält feine Sterne
+4x upscale of the source art with Real-ESRGAN (anime model for the character, general model for space).
 
     python tools/upscale_source.py [--src src/input.jpg] [--out src/input_x4.png]
-
-Das Ergebnis liest render_frames.py über config.SRC_IMAGE.
 """
 import argparse
 import subprocess
@@ -18,17 +13,16 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import config as C  # noqa: E402
-import masks as M   # noqa: E402
+import config as C
+import masks as M
 
 EXE = C.ROOT / "tools" / "realesrgan" / "realesrgan-ncnn-vulkan.exe"
 
-# Figur-Bereich in Ausgabe-Koordinaten (1280x720), aus HAIR_BBOX / GIRL_POLY / Gesicht abgeleitet
 CHARACTER_POLY = [(470, 360), (560, 330), (700, 300), (770, 330), (820, 420), (820, 560),
                   (780, 720), (500, 720), (470, 600)]
-GROW_PX = 6       # Figurmaske um so viele Ausgabe-Pixel erweitern
-FEATHER_PX = 3    # weicher Übergang (Ausgabe-Pixel)
-STAR_K = 17       # Tophat-Kernel (Quellpixel x4) für Sterne
+GROW_PX = 6
+FEATHER_PX = 3
+STAR_K = 17
 STAR_RESTORE = 0.85
 
 
@@ -55,12 +49,10 @@ def main():
     H, W = general.shape[:2]
     sx, sy = W / C.WIDTH, H / C.HEIGHT
 
-    # exakte Figurform (Gesicht/Hals/Shirt + Mädchen + Dreads) aus masks.py, auf 1280x720 bestimmt
     small = cv2.resize(np.clip(general, 0, 255).astype(np.uint8), (C.WIDTH, C.HEIGHT), interpolation=cv2.INTER_AREA)
     lock, girl = M.lock_mask(small)
     hair = M.hair_weight(small, lock, girl) > 0
     fig = ((lock > 0) | (girl > 0) | hair).astype(np.uint8)
-    # Haaransatz/Umriss großzügig mitnehmen, aber nur innerhalb des Figur-Polygons
     poly_m = np.zeros((C.HEIGHT, C.WIDTH), np.uint8)
     cv2.fillPoly(poly_m, [np.array(CHARACTER_POLY, np.int32)], 1)
     fig = cv2.dilate(fig, np.ones((2 * GROW_PX + 1, 2 * GROW_PX + 1), np.uint8)) & poly_m
@@ -69,7 +61,6 @@ def main():
 
     hybrid = anime * mask + general * (1 - mask)
 
-    # Sterne, die beim Hochskalieren gedimmt/entfernt wurden, aus dem Original zurückholen (nur im Weltraum)
     lanczos = cv2.resize(cv2.imread(str(a.src)), (W, H), interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (STAR_K, STAR_K))
     th_l = cv2.morphologyEx(lanczos, cv2.MORPH_TOPHAT, k)

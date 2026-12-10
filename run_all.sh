@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Full pipeline: frames -> DDS -> index.xml snippet -> previews -> checks
 set -euo pipefail
 cd "$(dirname "$0")"
 python3 tools/render_frames.py

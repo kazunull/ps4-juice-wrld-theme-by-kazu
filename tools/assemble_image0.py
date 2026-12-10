@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
 """
-Image0-Ordner für orbis-pub-gen zusammenstellen und prüfen.
+Copy the frames into Image0 and check it before building.
 
-    python3 tools/assemble_image0.py --image0 Image0 [--template <Image0 eines funktionierenden Themes>]
-                                     [--wait 0.083333] [--dds out/dds]
-
-* kopiert 00.dds–33.dds BIT-GENAU nach Image0/scene/background.raf/ (SHA-256-Vergleich,
-  keine Neukodierung, keine Skalierung)
-* übernimmt aus --template alle Dateien, die in Image0 noch fehlen (theme.xml,
-  index.xml, sce_sys/param.sfo …); vorhandene Dateien werden nie überschrieben
-* setzt in scene/background.raf/index.xml alle 34 <case wait="..."> (über make_index_xml.py)
-* prüft Pflichtdateien, PNG-Größen, Frame-Anzahl und das 16-MB-Limit
+    python tools/assemble_image0.py --image0 Image0 [--template DIR] [--wait 0.083333] [--dds out/dds]
 """
 import argparse
 import hashlib
@@ -25,7 +17,7 @@ N = 34
 LIMIT = 16 * 1024 * 1024
 HERE = Path(__file__).resolve().parent
 
-PNG_CHECKS = {                       # Pfad relativ zu Image0 -> (Breite, Höhe)
+PNG_CHECKS = {
     "sce_sys/icon0.png": (512, 512),
     "texture/preview.png": (1920, 1080),
 }
@@ -53,10 +45,9 @@ def main():
 
     img0 = Path(a.image0)
     raf = img0 / "scene" / "background.raf"
-    for d in ("sce_sys", "scene/background.raf", "texture", "sound"):  # Struktur wie im Sample
+    for d in ("sce_sys", "scene/background.raf", "texture", "sound"):
         (img0 / d).mkdir(parents=True, exist_ok=True)
 
-    # 1) Vorlage übernehmen (nur fehlende Dateien, Vorlagen-Frames ausgenommen)
     if a.template:
         t = Path(a.template)
         for f in t.rglob("*"):
@@ -69,7 +60,6 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dst)
 
-    # 2) Frames bit-genau kopieren
     errors, warns = [], []
     old = sorted(p.name for p in raf.glob("*.dds"))
     want = [f"{i:02d}.dds" for i in range(N)]
@@ -86,7 +76,6 @@ def main():
             errors.append(f"Kopie nicht identisch: {name}")
     total = sum((raf / n).stat().st_size for n in want if (raf / n).exists())
 
-    # 3) index.xml
     idx = raf / "index.xml"
     if idx.exists():
         r = subprocess.run([sys.executable, str(HERE / "make_index_xml.py"), "--update", str(idx),
@@ -94,13 +83,12 @@ def main():
         (errors if r.returncode else []).append(r.stdout + r.stderr)
         bak = idx.with_suffix(".xml.bak")
         if bak.exists():
-            bak.unlink()   # Backup nicht mit ins Paket packen
+            bak.unlink()
         print(r.stdout.strip())
     else:
         errors.append("scene/background.raf/index.xml fehlt (aus deiner Theme-Vorlage übernehmen, "
                       "dann Skript erneut starten)")
 
-    # 4) Pflichtdateien & Bildgrößen
     for rel in ("theme.xml", "sce_sys/param.sfo"):
         if not (img0 / rel).exists():
             errors.append(f"fehlt: {rel}")
@@ -140,7 +128,7 @@ def main():
         else:
             errors.append("sound/bgm_home.at9 exists, but theme.xml has no <homebgm-enable> tag to enable it")
     if not bgm.exists():
-        warns.append("sound/bgm_home.at9 fehlt – mit <homebgm-enable>False</homebgm-enable> in theme.xml "
+        warns.append("sound/bgm_home.at9 fehlt - mit <homebgm-enable>False</homebgm-enable> in theme.xml "
                      "wird die Standardmusik genutzt")
     for w in list(img0.rglob("*.wav")):
         warns.append(f"{w.relative_to(img0)}: WAV gehört nicht ins Paket (vorher mit at9tool/vag2conw "

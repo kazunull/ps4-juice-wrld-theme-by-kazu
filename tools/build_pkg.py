@@ -1,17 +1,8 @@
 #!/usr/bin/env python3
 """
-Baut aus einem Image0-Ordner eine Theme-PKG (orbis-pub-cmd 3.87), wie im
-PS4DynamicThemeSample beschrieben, aber reproduzierbar per Kommandozeile.
+Build the theme PKG from an Image0 folder with orbis-pub-cmd.
 
-    python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME01 \
-        --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/build_A [--no-bgm] [--sample-dds-header]
-
-* kopiert Image0 in einen Staging-Ordner (das Original bleibt unverändert)
-* setzt CONTENT_ID / TITLE_ID / TITLE in param.sfo (Layout bleibt gleich)
-* --no-bgm: entfernt sound/bgm_home.at9 und setzt <homebgm-enable>False
-* --sample-dds-header: ersetzt den 128-Byte-DDS-Header jedes Frames durch den
-  Header aus dem funktionierenden Sample (gleiches Format: 1280x720 DXT1, ohne Mipmaps)
-* schreibt eine pkg_ps4_theme-.gp4 und ruft orbis-pub-cmd img_create auf
+    python tools/build_pkg.py --image0 Image0 --cid CONTENT_ID --title TITLE --out out/release --sample-dds-header
 """
 import argparse
 import re

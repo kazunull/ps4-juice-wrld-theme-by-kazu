@@ -1,10 +1,5 @@
 """
-Subtle eye blink, painted strictly INSIDE the boy's eye outline.
-
-Nothing is warped or moved: on blink frames a skin-coloured eyelid with a thin
-black lid line is drawn over the eye's interior (white + pupil). The eye's own
-black outline, the face, hair and girl are never touched; on every other frame
-the eye is the original artwork pixel-for-pixel.
+Eye blink, drawn only inside the eye outline.
 """
 import cv2
 import numpy as np
@@ -19,10 +14,6 @@ class Blink:
         n, lab = cv2.connectedComponents(white)
         ex, ey = C.EYE_SEEDS[0]
         eye_white = (lab == lab[ey, ex]).astype(np.uint8)
-        # eye region = everything enclosed by the eye's black outline:
-        # the connected non-skin blob (white + pupil + outline) around the eye,
-        # restricted to a box around the white, holes filled, then eroded by the
-        # outline thickness so the outline itself is never painted.
         ys0, xs0 = np.where(eye_white)
         pad = 12
         bx0, bx1 = xs0.min() - pad, xs0.max() + pad
@@ -40,11 +31,8 @@ class Blink:
         cv2.drawContours(filled, cnts, -1, 1, -1)
         k = 2 * int(round(C.BLINK_INSET_PX)) + 1
         interior = cv2.erode(filled, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
-        # keep only the part connected to the eye white (drops stray hair bits)
         n3, lab3 = cv2.connectedComponents(interior)
         interior = (lab3 == lab3[ey, ex])
-        # plus light anti-aliased eye-white pixels hugging the outline (never
-        # the dark outline itself), so no white sliver survives a closed lid
         light = (v_ > 120) & (s_ < 80)
         interior |= filled.astype(bool) & light
         self.interior = interior
@@ -57,8 +45,8 @@ class Blink:
         sx, sy = face_skin_seed
         patch = base[sy - 4:sy + 5, sx - 4:sx + 5].reshape(-1, 3).astype(np.float32)
         self.skin = np.median(patch, axis=0)
-        self.skin_shadow = self.skin * 0.82              # soft crease shading on the lid
-        self.ink = np.array([12.0, 10.0, 10.0])          # comic outline black
+        self.skin_shadow = self.skin * 0.82
+        self.ink = np.array([12.0, 10.0, 10.0])
         H, W = base.shape[:2]
         self.yy, self.xx = np.mgrid[0:H, 0:W].astype(np.float32)
 
@@ -73,23 +61,21 @@ class Blink:
         x = self.xx[m]
         y = self.yy[m]
         height = self.bot - self.top
-        # lid edge: curved (lowest in the middle), descends with closure
         nx = np.clip((x - self.cx) / self.halfw, -1, 1)
         sag = C.BLINK_LID_SAG_PX * (1 - nx * nx)
         edge = self.top + c * (C.BLINK_CLOSED_LEVEL * height) + sag * c
-        d = y - edge                                           # <0 = under the lid
-        lid = np.clip(0.5 - d, 0, 1)                            # 1px anti-aliased edge
+        d = y - edge
+        lid = np.clip(0.5 - d, 0, 1)
         line = np.clip(C.BLINK_LINE_PX / 2 + 0.5 - np.abs(d - C.BLINK_LINE_PX / 2), 0, 1)
 
         src = base_f[m]
-        # crease shading: slightly darker right above the lid line
         shade = np.clip(1 + d / 6.0, 0, 1)[:, None]
         lid_col = self.skin * (1 - shade) + self.skin_shadow * shade
         out = src * (1 - lid[:, None]) + lid_col * lid[:, None]
-        if c >= 0.999:                                         # fully shut: skin below the line too
+        if c >= 0.999:
             below = np.clip(d + 0.5, 0, 1)[:, None]
             out = out * (1 - below) + self.skin * below
         line_a = (line * min(1.0, c * 2.5))[:, None]
-        out = out * (1 - line_a) + self.ink * line_a           # black lid line
+        out = out * (1 - line_a) + self.ink * line_a
         frame[m] = out
         return frame

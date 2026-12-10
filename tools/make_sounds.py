@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
 """
-Eigene System-Sounds im Space-/Juice-WRLD-Look (verträumt, weich, Hall), als PS4-VAG.
+Generate the system sounds (cursor, decide, cancel) as PS4 VAG files.
 
     python tools/make_sounds.py [--out Image0/sound]
-
-se_cursor.vag  kurzer weicher "Sonar-Blip" mit Weltraum-Echo (Cursor bewegen)
-se_decide.vag  zwei aufsteigende Glocken-Töne (cis-Moll) + Funkeln (Bestätigen)
-se_cancel.vag  sanft absteigender Gleitton mit leisem Whoosh (Zurück)
-
-Format wie die Original-Dateien: "VAGp" v0x00020001, Mono, 48000 Hz, PS-ADPCM-Blöcke
-(Prädiktor 0..4 = kompatible Untermenge von HEVAG), Endblock-Flag 1 + zwei 0x07-Blöcke.
-Zusätzlich landen WAV-Vorhörversionen (aus dem VAG zurückdekodiert) in out/sounds_preview/.
 """
 import argparse
 import shutil
@@ -25,22 +17,20 @@ SR = 48000
 COEF = [(0, 0), (60, 0), (115, -52), (98, -55), (122, -60)]
 
 
-# ------------------------------------------------------------- Synthese ----
-def note(n):                     # MIDI-Note -> Hz
+def note(n):
     return 440.0 * 2 ** ((n - 69) / 12)
 
 
 def env(n, attack, decay):
     t = np.arange(n) / SR
     a = np.clip(t / max(attack, 1e-4), 0, 1)
-    tail = np.clip((n - 1 - np.arange(n)) / (0.04 * SR), 0, 1)     # 40 ms Ausblenden, kein Klick
+    tail = np.clip((n - 1 - np.arange(n)) / (0.04 * SR), 0, 1)
     return a * np.exp(-t / decay) * np.sin(0.5 * np.pi * tail) ** 2
 
 
 def bell(freq, dur, decay, attack=0.006, bright=0.35):
     n = int(dur * SR)
     t = np.arange(n) / SR
-    # weiche Glocke: Grundton + leicht verstimmte Obertöne (Chorus-Schimmer)
     s = (np.sin(2 * np.pi * freq * t)
          + 0.5 * np.sin(2 * np.pi * freq * 1.003 * t + 1.1)
          + bright * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t / (decay * 0.4))
@@ -61,7 +51,7 @@ def noise_whoosh(dur, rng, f_from=6000, f_to=600):
     x = rng.standard_normal(n)
     out = np.zeros(n)
     y = 0.0
-    for i in range(n):                          # einfacher Tiefpass mit wanderndem Cutoff
+    for i in range(n):
         fc = f_from * (f_to / f_from) ** (i / n)
         a = 1 - np.exp(-2 * np.pi * fc / SR)
         y += a * (x[i] - y)
@@ -75,8 +65,6 @@ def place(buf, sig, at):
 
 
 def space_reverb(x, mix=0.35, size=1.0, fb=0.68, damp=0.45):
-    """Gedämpfter Schroeder-Hall (4 Kamm- mit Tiefpass im Rücklauf + 2 Allpass):
-    klingt weich wie Weltraum-Tiefe statt metallisch nachzuklingeln."""
     out = np.zeros_like(x)
     for d in (1557, 1617, 1491, 1422):
         d = int(d * size * SR / 44100)
@@ -118,35 +106,34 @@ def finish(x, peak_db):
 
 def make_cursor():
     buf = np.zeros(int(0.42 * SR))
-    place(buf, glide(note(88), note(85), 0.16, 0.045, attack=0.005), 0)   # E6 -> C#6 Blip
-    place(buf, 0.25 * bell(note(100), 0.12, 0.03, bright=0), 0.004)       # leiser Glanz oben
+    place(buf, glide(note(88), note(85), 0.16, 0.045, attack=0.005), 0)
+    place(buf, 0.25 * bell(note(100), 0.12, 0.03, bright=0), 0.004)
     buf = echo(buf, 0.085, 0.22, taps=2)
-    return finish(space_reverb(buf, 0.2, 0.6), -11)
+    return finish(space_reverb(buf, 0.2, 0.6), -21)
 
 
 def make_decide():
     rng = np.random.default_rng(999)
     buf = np.zeros(int(0.95 * SR))
-    place(buf, bell(note(73), 0.8, 0.22), 0.0)        # C#5
-    place(buf, bell(note(80), 0.8, 0.30), 0.075)      # G#5
-    place(buf, 0.45 * bell(note(85), 0.7, 0.25), 0.075)  # C#6 (Oktave, verträumt)
-    for k in range(5):                                # Sternen-Funkeln
+    place(buf, bell(note(73), 0.8, 0.22), 0.0)
+    place(buf, bell(note(80), 0.8, 0.30), 0.075)
+    place(buf, 0.45 * bell(note(85), 0.7, 0.25), 0.075)
+    for k in range(5):
         place(buf, 0.10 * bell(note(rng.choice([97, 100, 104, 109])), 0.1, 0.025, bright=0),
               0.09 + 0.05 * k + rng.uniform(0, 0.02))
-    return finish(space_reverb(buf, 0.38, 1.0), -8)
+    return finish(space_reverb(buf, 0.38, 1.0), -18)
 
 
 def make_cancel():
     rng = np.random.default_rng(9)
     buf = np.zeros(int(0.75 * SR))
-    place(buf, glide(note(80), note(68), 0.32, 0.12), 0)          # G#5 -> G#4 weich runter
+    place(buf, glide(note(80), note(68), 0.32, 0.12), 0)
     place(buf, 0.35 * glide(note(87), note(75), 0.25, 0.07), 0.01)
     place(buf, 0.025 * noise_whoosh(0.28, rng, 3000, 400), 0)
     buf = echo(buf, 0.11, 0.22, taps=2)
-    return finish(space_reverb(buf, 0.3, 0.8), -10)
+    return finish(space_reverb(buf, 0.3, 0.8), -20)
 
 
-# --------------------------------------------------------- PS-ADPCM/VAG ----
 def _encode_block(x, h1, h2):
     best = None
     for p, (c1, c2) in enumerate(COEF):
@@ -171,14 +158,14 @@ def _encode_block(x, h1, h2):
 def vag_encode(pcm, name, template):
     pcm = [int(v) for v in pcm]
     pcm += [0] * (-len(pcm) % 28)
-    blocks = [bytes(16), bytes(16)]               # wie im Original: zwei Stille-Blöcke vorne
+    blocks = [bytes(16), bytes(16)]
     h1 = h2 = 0
     for b in range(0, len(pcm), 28):
         _, p, sh, nib, h1, h2 = _encode_block(pcm[b:b + 28], h1, h2)
         last = b + 28 >= len(pcm)
         data = bytes(nib[i] | (nib[i + 1] << 4) for i in range(0, 28, 2))
         blocks.append(bytes([(p << 4) | sh, 0x01 if last else 0x00]) + data)
-    blocks += [b"\x00\x07" + b"\x77" * 14] * 2   # Endmarker wie im Original
+    blocks += [b"\x00\x07" + b"\x77" * 14] * 2
     body = b"".join(blocks)
     hdr = bytearray(template[:48])
     struct.pack_into(">I", hdr, 0x0C, len(body))
@@ -234,7 +221,7 @@ def main():
         pcm = fn()
         vag = vag_encode(pcm, fname, template)
         (out / f"{fname}.vag").write_bytes(vag)
-        dec = vag_decode(vag)[56:56 + len(pcm)]          # 2 Stille-Blöcke vorne = 56 Samples
+        dec = vag_decode(vag)[56:56 + len(pcm)]
         snr = 10 * np.log10(np.sum(pcm.astype(float) ** 2) /
                             (np.sum((pcm.astype(float) - dec) ** 2) + 1e-9))
         write_wav(prev / f"{fname}.wav", dec)

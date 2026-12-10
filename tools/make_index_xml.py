@@ -1,24 +1,8 @@
 #!/usr/bin/env python3
 """
-Set the <case wait="..."> timings for frames 00..33 in scene/background.raf/index.xml.
+Set the <case wait> timing for frames 00..33 in index.xml.
 
-UPDATE an existing file from your theme template (recommended; keeps the
-template's exact schema, only the wait values change):
-
-    python3 tools/make_index_xml.py --update path/to/scene/background.raf/index.xml --wait 0.083333
-
-The script refuses to write if the file does not contain exactly 34 <case ...>
-entries, because every frame needs exactly one entry and vice versa.
-
-Without --update it writes out/index_cases_snippet.xml: 34 <case> lines to
-merge into your template. Copy the child-element format your template already
-uses inside <case> (this script only knows the wait attribute).
-
-Per-frame waits:  --waits 2,2,2,...  (34 comma-separated values)
-
-REMINDER: after ANY change to index.xml (or any theme file), give the theme a
-NEW Content-ID in BOTH param.sfo AND the orbis-pub-gen project (.gp4) package
-settings before rebuilding the .pkg. Otherwise the PS4 keeps the old cached theme.
+    python tools/make_index_xml.py --update path/to/index.xml --wait 0.083333
 """
 import argparse
 import re
