@@ -27,7 +27,7 @@ Animated PS4 theme with a Juice WRLD / space look. Tested on firmware 14.02 with
   schwebende Planeten, Sternschnuppe, leichte Bewegung in den Dreads, Blinzeln
 - eigene Icons im Neon-Look
 - eigene System-Sounds (Cursor, Bestätigen, Zurück)
-- Hintergrundmusik: 24 Hours
+- Hintergrundmusik: Toxic Humans
 - weiße Schrift, kein weißer Balken hinter den Titeln, lila Auswahlfarbe
 
 ### Installation
@@ -57,7 +57,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME08 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME09 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
 ```
 
 Wichtig:
@@ -78,7 +78,7 @@ Der Ordner `theme/` enthält die fertigen Theme-Dateien (Icons, Sounds, `theme.x
   a shooting star, slight movement in the dreads, eye blink
 - custom neon icons
 - custom system sounds (cursor, confirm, back)
-- background music: 24 Hours
+- background music: Toxic Humans
 - white text, no white bar behind titles, purple focus colour
 
 ### Install
@@ -108,7 +108,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME08 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME09 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
 ```
 
 Notes:
