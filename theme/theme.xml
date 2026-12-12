@@ -9,5 +9,5 @@
     <homescreen-dimmer>#00000000</homescreen-dimmer>
     <functionscreen-dimmer>#661A0633</functionscreen-dimmer>
     <titlename-dimmer>#00000000</titlename-dimmer>
-    <homebgm-enable>True</homebgm-enable>
+    <homebgm-enable>False</homebgm-enable>
 </theme>

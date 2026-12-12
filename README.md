@@ -27,7 +27,7 @@ Animated PS4 theme with a Juice WRLD / space look. Tested on firmware 14.02 with
   schwebende Planeten, Sternschnuppe, leichte Bewegung in den Dreads, Blinzeln
 - eigene Icons im Neon-Look
 - eigene System-Sounds (Cursor, Bestätigen, Zurück)
-- Hintergrundmusik: Toxic Humans
+- keine Hintergrundmusik (die PS4 hat die Musikdateien nicht zuverlässig abgespielt, deshalb ist sie raus)
 - weiße Schrift, kein weißer Balken hinter den Titeln, lila Auswahlfarbe
 
 ### Installation
@@ -49,7 +49,6 @@ Die Skripte in `tools/` erzeugen alles aus `src/input.jpg`. Nicht im Repo enthal
 - Real-ESRGAN ncnn-vulkan → `tools/realesrgan/`
 - PS4 Fake PKG Tools 3.87 → `tools/PS4-Fake-PKG-Tools-3.87/`
 - PS4DynamicThemeSample (für `BG.mdx`) → `tools/PS4DynamicThemeSample/`
-- eigene Musik als `src/bgm_home.at9` (48 kHz, höchstens ca. 2,5 MB, also etwa 2:20 bei 144 kbit/s; größere Dateien werden auf manchen Konsolen nicht abgespielt)
 
 ```
 python tools/upscale_source.py
@@ -57,7 +56,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME09 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME14 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header --no-bgm
 ```
 
 Wichtig:
@@ -78,7 +77,7 @@ Der Ordner `theme/` enthält die fertigen Theme-Dateien (Icons, Sounds, `theme.x
   a shooting star, slight movement in the dreads, eye blink
 - custom neon icons
 - custom system sounds (cursor, confirm, back)
-- background music: Toxic Humans
+- no background music (the PS4 didn't play the music files reliably, so it was removed)
 - white text, no white bar behind titles, purple focus colour
 
 ### Install
@@ -100,7 +99,6 @@ The scripts in `tools/` build everything from `src/input.jpg`. Not included in t
 - Real-ESRGAN ncnn-vulkan → `tools/realesrgan/`
 - PS4 Fake PKG Tools 3.87 → `tools/PS4-Fake-PKG-Tools-3.87/`
 - PS4DynamicThemeSample (for `BG.mdx`) → `tools/PS4DynamicThemeSample/`
-- your own music as `src/bgm_home.at9` (48 kHz, max. about 2.5 MB, roughly 2:20 at 144 kbps; bigger files don't play on some consoles)
 
 ```
 python tools/upscale_source.py
@@ -108,7 +106,7 @@ python tools/upscale_source.py
 python tools/make_icons.py
 python tools/make_sounds.py
 python tools/assemble_image0.py --image0 Image0 --template tools/PS4DynamicThemeSample/PS4DynamicThemeSample-main
-python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME09 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header
+python tools/build_pkg.py --image0 Image0 --cid UP9000-CUSA00000_00-KAZUJUICETHEME14 --title "Juice Wrld Theme by Kazu" --provider Kazu --out out/release --sample-dds-header --no-bgm
 ```
 
 Notes:
@@ -121,5 +119,5 @@ The `theme/` folder has the finished theme files (icons, sounds, `theme.xml`, `i
 
 ---
 
-Fan project, not affiliated with Juice WRLD or his label. Music and artwork belong to their owners.
+Fan project, not affiliated with Juice WRLD or his label. Artwork belongs to its owners.
 Only works on consoles running GoldHEN (fake PKG).
